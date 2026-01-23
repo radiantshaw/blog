@@ -1,0 +1,50 @@
+= Stimulus.js adds inbuilt support for stopping event propagation and preventing default action
+
+It's very common in `Stimulus.js` to call the `.preventDefault()` or `.stopPropagation()` methods on an `Event` object immediately after a controller's action has been fired:
+
+[source,javascript]
+----
+import { Controller } from "@hotwired/stimulus";
+
+export default class extends Controller {
+  open(event) {
+    event.preventDefault();
+
+    /* ... action logic ... */
+  }
+
+  close(event) {
+    event.stopPropagation();
+
+    /* ... action logic ... */
+  }
+}
+----
+
+But it startss to feel repetitive after a while; which is why a https://github.com/hotwired/stimulus/pull/535[PR introduced by yours truly] to the https://github.com/hotwired/stimulus[hotwired/stimulus] repo makes it so that you can do those things while defining the https://stimulus.hotwired.dev/handbook/hello-stimulus#action-descriptors-explained[action descriptors] themselves:
+
+[source,html]
+----
+<div data-controller="modal">
+  <a data-action="modal#open:prevent">Open</a>
+
+  <!-- ... modal body ... -->
+
+  <span data-action="click->modal#close:stop">Close</span>
+</div>
+----
+
+As you can see, we have two new _Event Modifiers_, `:prevent` and `:stop`. The former calls `.preventDefault()`, and the latter calls `.stopPropagation()` on the event before calling the controller action.
+
+You can even chain these modifiers (https://stimulus.hotwired.dev/reference/actions#options[which isn't something this PR introduced]):
+
+[source,html]
+----
+<div data-controller="clipboard" data-action="click->clipboard#copy:prevent:stop">
+  Copies this text!
+</div>
+----
+
+== Disclaimer
+
+At the time of writing this blog, this feature isn't available in any release. Please use the `main` branch of the https://github.com/hotwired/stimulus[hotwired/stimulus] repo if you want to play with it.
