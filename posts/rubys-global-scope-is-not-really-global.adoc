@@ -1,0 +1,124 @@
+= Ruby's Global Scope is Not Really Global
+
+Ruby does not have any entry point to the code it is executing. Compare that to other languages like C, pass:[C++], Java, etc., which has a `main()` method in some way. And this `main()` is the entry point to the code. But in Ruby, we can open a file with a `.rb` extension and write our code at the _top-level_ like:
+
+[source,ruby]
+----
+foo = 'Great Scott!'
+puts foo # => Great Scott!
+----
+
+pass:[...] and Ruby will execute the file for us. You'll get introduced to this _top-level_ scope as _global scope_ throughout most tutorials. Even though the intention is correct, the terminology as _global scope_ may be slightly confusing. I feel that it's better if we just stick to calling it the _top-level_ instead of the _global scope_. Here's why.
+
+When you write any code in the _top-level_, Ruby will quietly wrap the `Object` class around it. That is:
+
+[source,ruby]
+----
+# ... some code ...
+----
+ 
+pass:[...] loosely becomes:
+
+[source,ruby]
+----
+class Object
+  # ... some code ...
+end
+----
+
+This means that whatever you do in the _top-level_, you're essentially just monkey-patching the `Object` class. The historical/philosophical reason behind this decision might be that Matz wanted everything to be an object in Ruby. Which is why you can see that even things like classes, modules, functions, etc., are all objects. And so it would make sense that any code lying at the _top-level_ should also belong to an object in some way, and thus the `Object` class.
+
+There are implications to this decision. Continue reading the below mentioned concepts affected due to this decision to connect the dots.
+
+== Method definition
+
+When you define methods in the _top-level_:
+
+[source,ruby]
+----
+def foo
+  :foo
+end
+----
+
+pass:[...] then they will be available on every object:
+
+[source,ruby]
+----
+42.foo # => :foo
+3.14.foo # => :foo
+'Ka-Chow!'.foo # => :foo
+true.foo # => :foo
+[].foo # => :foo
+
+class FooBar; end
+FooBar.new.foo # => :foo
+----
+
+The reason is becaue when we defined the `foo` method in the _top-level_, the effect was of monkey-patching the `Object` class. And since every other class in Ruby is a descendant of the `Object` class, it was available on every object.
+
+== Module inclusion
+
+When you have a module:
+
+[source,ruby]
+----
+module Foo
+  def bar
+    :bar
+  end
+end
+----
+
+pass:[...] and you `include` it in the _top-level_:
+
+[source,ruby]
+----
+include Foo
+----
+
+pass:[...] then the methods defined inside of the module will be available on every object:
+
+[source,ruby]
+----
+42.bar # => :bar
+3.14.bar # => :bar
+'SHAZAM!'.bar # => :bar
+true.bar # => :bar
+[].bar # => :bar
+
+class FooBar; end
+FooBar.new.bar # => :bar
+----
+
+This is also because of the same reason that when we ``include``-ed the `Foo` module in the _top-level_, the effect was of ``include``-ing it inside of the `Object` class. This allowed every object to have access to the `bar` method defined inside of the `Foo` module.
+
+== Constant definition
+
+When you define any sort of constants in the _top-level_:
+
+[source,ruby]
+----
+FOO = 42
+class Bar; end
+module Baz; end
+----
+
+pass:[...] they get scoped by the `Object` class:
+
+[source,ruby]
+----
+FOO == Object::FOO # => true
+Bar == Object::Bar # => true
+Baz == Object::Baz # => true
+----
+
+This is again because of the same reason that defining constants in the _top-level_ is the same thing as re-opening the `Object` class and defining those inside of it since Ruby will quitely wrap everything in the _top-level_ by the `Object` class.
+
+Ruby is weird, and that's why we love it!
+
+== References
+
+* https://stackoverflow.com/questions/5161428/in-ruby-or-rails-why-is-include-sometimes-inside-the-class-and-sometimes-outs[In Ruby or Rails, why is "include" sometimes inside the class and sometimes outside the class?]
+* https://stackoverflow.com/questions/39392312/why-module-included-outside-the-class-adds-instance-methods-to-classs-objects[Why module included outside the class adds instance methods to class's objects]
+* https://stackoverflow.com/questions/27767534/why-are-global-methods-allowed-to-be-defined-outside-of-a-class-in-ruby[Why are global methods allowed to be defined outside of a class in Ruby]
