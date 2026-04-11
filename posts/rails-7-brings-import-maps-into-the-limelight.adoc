@@ -93,7 +93,7 @@ But, having a fingerprinted import creates two problems for us:
 Using Import Maps, we can remap the fingerprinted file to a non-fingerprinted one:
 
 [source,javascript]
------
+----
 {
   "imports": {
     "/foobar.js": "/foobar-8ebg59.js"
@@ -168,7 +168,8 @@ Inside `config/importmap.rb`, we have access to two methods:
 ----
 pin "foobar", to: "/baz/foobar.js"
 ----
- which makes the _bare module specifier_ `"foobar"` map to the Asset Pipeline transformed file equivalent of `"/baz/foobar.js"`:
+
+which makes the _bare module specifier_ `"foobar"` map to the Asset Pipeline transformed file equivalent of `"/baz/foobar.js"`:
 
 [source,javascript]
 ----
